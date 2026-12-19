@@ -31,12 +31,20 @@ Stata 一键显著命令——`oneclick` 的完全升级版。
 
 ## 安装
 
-把 `oneclickplus.ado` 放到 Stata 的 ado 搜索路径之一：
+**从 GitHub**：把 `oneclickplus.ado` 放到 Stata 的 ado 搜索路径之一：
 
 - 个人目录：`ado/personal`（运行 `personal` 查看路径）
 - 或当前工作目录
 
 重启 Stata 即可。**单文件自包含，无外部依赖**（不需要 `tuples`、`reghdfe`、`estout`）。
+
+**从 SSC**（审核通过后）：
+
+```stata
+ssc install oneclickplus, replace
+```
+
+SSC 提交规范与邮件模板见 [SSC_SUBMISSION.md](SSC_SUBMISSION.md)。
 
 也可在 Stata 里直接测试：
 
@@ -105,6 +113,14 @@ Mata 从 Gram 矩阵批量求解，含 WLS 与 cluster sandwich 方差，FE 用 
 ## 协议
 
 MIT License — 见 [LICENSE](LICENSE)。
+
+---
+
+## 版权与署名
+
+本项目带三层版权水印：ado/help 头部版权声明 + 运行时品牌横幅 + 三处署名绑定（GitHub / SSC / help）。开源代码无法技术性阻止复制，但任何复制都会保留来源署名。
+
+请在使用本软件发表成果时引用。
 
 ---
 

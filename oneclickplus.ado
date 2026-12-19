@@ -1,3 +1,7 @@
+*! version 1.0.0  19dec2026  eStata - oneclickplus
+*! Copyright (c) 2026 eStata. MIT License.
+*! Inspired by Shutter Zor's oneclick; independently implemented in Mata.
+*! Source: https://github.com/qiufeng662/stata-oneclick-plus
 version 15
 mata:
 real matrix ocp_stats(real matrix Z, real vector y, real vector w, real vector cl, real matrix Klist, real scalar nfixed)
@@ -349,9 +353,9 @@ program define oneclickplus, rclass
     local best_ws = ws[1]
     restore
     di ""
-    di as txt "============================================================"
-    di as txt "  oneclickplus | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail'"
-    di as txt "============================================================"
+    di as txt "{hline 60}"
+    di as txt "  oneclickplus v1.0 | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail'"
+    di as txt "{hline 60}"
     di as txt "  significant specs: " as res `nsig' as txt " / `total'"
     di as txt "  ----------------------------------------------------------"
     di as txt "  BEST: y=`best_rank_y' x=`best_rank_x' controls=(" as res "`best_subset'" as txt ")"
@@ -359,7 +363,9 @@ program define oneclickplus, rclass
         as txt "  t=" as res %9.4g `best_t' as txt "  p=" as res %9.4g `best_p'
     di as txt "  ----------------------------------------------------------"
     di as txt "  full results -> subset.dta"
-    di as txt "============================================================"
+    di as txt "{hline 60}"
+    di as txt "  eStata - oneclickplus | github.com/qiufeng662/stata-oneclick-plus"
+    di as txt "{hline 60}"
     return scalar nspecs = `total'
     return scalar nsig = `nsig'
     return scalar best_p = `best_p'
