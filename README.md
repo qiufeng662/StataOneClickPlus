@@ -4,7 +4,7 @@
 
 中文 · [English](README_EN.md)
 
-跳转：[`安装`](#安装) · [`手动安装`](#手动安装) · [`引用`](#引用) · [`功能`](#功能) · [`作者`](#作者)
+跳转：[`安装`](#安装) · [`手动安装`](#手动安装) · [`快速上手`](#快速上手) · [`引用`](#引用) · [`功能`](#功能) · [`作者`](#作者)
 
 ## 最近更新
 
@@ -49,6 +49,46 @@ https://github.com/qiufeng662/StataOneClickPlus
 - 自动挑选最优规格，生成可复现的 do 文件
 
 引擎用 Mata 从 Gram 矩阵直接计算 t 值，不逐个子集调用 `regress`。所有子集共用同一份交叉乘积矩阵，每组只做一次小矩阵求逆。结果与 Stata 回归命令逐位一致（OLS 8.88e-16，聚类稳健 8.88e-15，WLS 3.44e-15，个体固定效应对比 `xtreg, fe` 7.11e-14）。144 个规格用时不到 0.1 秒，不跳过任何子集。
+
+## 快速上手
+
+装好后先跑自带数据，确认命令能用：
+
+```stata
+sysuse auto, clear
+oneclickplus price headroom trunk weight, core(mpg) p(0.05)
+```
+
+换成自己的数据，改四处：
+
+```stata
+use "你的数据.dta", clear
+oneclickplus 因变量 控制变量1 控制变量2 控制变量3, core(核心变量) p(0.05)
+```
+
+- 因变量写在命令最前面
+- `core()` 放要它显著的核心解释变量
+- 中间是候选控制变量，空格隔开，写几个都行
+- `p()` 是目标显著性，0.05 即 5%
+
+跑完屏幕报三样：搜索的规格数、达到显著的规格数、最优规格的 t 值和 p 值。
+
+不够显著就加 `transform(basic)`，换 ln、asinh 等函数形式再搜一轮：
+
+```stata
+oneclickplus price headroom trunk weight, core(mpg) p(0.05) transform(basic)
+```
+
+其他可选：winsor(5) 缩尾，cluster(变量) 聚类稳健，aw(变量) 加权，tail(one) 单尾，fe(individual) feid(变量) 个体固定效应。
+
+跑完当前目录生成 `subset.dta`（全部规格的系数、标准误、t 值、p 值）和 `best_spec.do`（最优规格的可复现代码，直接运行即可复现）。
+
+命令不分显著方向，正负都算。subset.dta 里的 `positive` 字段标记方向：1 为正向，0 为负向。只要正向显著的，跑完筛一下：
+
+```stata
+use subset.dta, clear
+keep if positive == 1
+```
 
 ## 语法
 

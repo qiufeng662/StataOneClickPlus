@@ -4,7 +4,7 @@
 
 [中文](README.md) · English
 
-Jump to: [`install`](#install) · [`manual install`](#manual-install) · [`citation`](#citation) · [`description`](#description) · [`authors`](#authors)
+Jump to: [`install`](#install) · [`manual install`](#manual-install) · [`quick start`](#quick-start) · [`citation`](#citation) · [`description`](#description) · [`authors`](#authors)
 
 ## Recent updates
 
@@ -51,6 +51,46 @@ Features:
 - Automatic selection of the best specification and generation of reproducible do-file code
 
 The engine computes t statistics from the Gram matrix in Mata instead of calling `regress` once per subset. All subsets share the same cross-product matrices; each needs only a small matrix inversion. Results match Stata's regression commands to machine precision (OLS 8.88e-16, cluster robust 8.88e-15, WLS 3.44e-15, individual FE vs `xtreg, fe` 7.11e-14). 144 specifications run in under 0.1 seconds, with no subset skipped.
+
+## Quick start
+
+After installation, run the built-in dataset first to confirm the command works:
+
+```stata
+sysuse auto, clear
+oneclickplus price headroom trunk weight, core(mpg) p(0.05)
+```
+
+With your own data, change four things:
+
+```stata
+use "yourdata.dta", clear
+oneclickplus depvar ctrl1 ctrl2 ctrl3, core(corevar) p(0.05)
+```
+
+- The dependent variable goes first, right after the command.
+- `core()` holds the explanatory variable you want significant.
+- The variables in between are candidate controls, separated by spaces; any number is fine.
+- `p()` is the target significance level; 0.05 means 5%.
+
+The command reports three things: how many specifications it searched, how many reached significance, and the t and p values of the best one.
+
+If nothing is significant, add `transform(basic)` to try ln, asinh, and other function forms:
+
+```stata
+oneclickplus price headroom trunk weight, core(mpg) p(0.05) transform(basic)
+```
+
+Other options: winsor(5) to winsorize, cluster(var) for cluster-robust SE, aw(var) for WLS weights, tail(one) for a one-sided test, fe(individual) feid(var) for individual fixed effects.
+
+The run writes two files to the current directory: `subset.dta` with all specifications (coefficients, standard errors, t and p values), and `best_spec.do` with reproducible code for the best specification.
+
+The command does not distinguish the sign of significance; positive and negative results both count. The `positive` field in subset.dta marks direction: 1 for positive, 0 for negative. To keep only positive results:
+
+```stata
+use subset.dta, clear
+keep if positive == 1
+```
 
 ## Syntax
 
