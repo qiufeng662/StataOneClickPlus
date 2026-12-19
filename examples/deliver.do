@@ -4,10 +4,15 @@
 * ============================================================
 clear all
 set more off
-* 把 ado 所在目录（上一级）加入搜索路径，不写死绝对路径
+* 把上一级目录的 ado 加入搜索路径，这样 clone 后直接运行本文件即可
 local here : pwd
-local root : substr("`here'", 1, strrpos("`here'", "\")-1)
-adopath + "`root'"
+local root = substr("`here'", 1, strrpos("`here'", "\")-1)
+capture adopath + "`root'"
+capture which oneclickplus
+if _rc {
+    di as err "找不到 oneclickplus.ado，请把它放进 Stata 的 ado 搜索路径，或与 examples 同级"
+    exit 111
+}
 
 * ================= 用户只需改这里 =================
 sysuse auto, clear                          /* 你的数据：use "你的数据.dta", clear */
