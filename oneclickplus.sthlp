@@ -25,7 +25,7 @@
 {opt p(real)}
 {opt transform(str)}
 {opt winsor(str)}
-{opth weight(varname)}
+{opth aw(varname)}
 {opth cluster(varname)}
 {opt tail(str)}
 {opt fe(str)}
@@ -40,7 +40,7 @@
 {synopt:{opt p(real)}}target significance level; default {cmd:0.05}{p_end}
 {synopt:{opt transform(str)}}{cmd:none} | {cmd:basic} | {cmd:all}; transform Y and X{p_end}
 {synopt:{opt winsor(str)}}{cmd:1} or {cmd:5}; winsorize before search{p_end}
-{synopt:{opth weight(varname)}}WLS weight variable{p_end}
+{synopt:{opth aw(varname)}}WLS weight variable{p_end}
 {synopt:{opth cluster(varname)}}cluster-robust standard error variable{p_end}
 {synopt:{opt tail(str)}}{cmd:two} | {cmd:one}; one- or two-sided test{p_end}
 {synopt:{opt fe(str)}}{cmd:none} | {cmd:individual} | {cmd:time} | {cmd:both}{p_end}
@@ -94,7 +94,7 @@ ln, and inverse hyperbolic sine; {cmd:all} adds square root and inverse.
 percent level to the dependent and core variables before searching.
 
 {phang}
-{opth weight(varname)} specifies analytic (a) weights for WLS.
+{opth aw(varname)} specifies analytic (a) weights for WLS.
 
 {phang}
 {opth cluster(varname)} requests cluster-robust standard errors.

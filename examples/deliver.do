@@ -27,14 +27,14 @@ local FE none                               /* none/individual/time/both */
 local FEID ""                               /* 个体ID变量（FE=individual/both时填） */
 local FETID ""                              /* 时间ID变量（FE=time/both时填） */
 local CLUSTER ""                            /* 聚类变量，如 id；不要就留空 */
-local WEIGHT ""                             /* 权重变量；不要就留空 */
+local WEIGHT ""                             /* 权重变量（aw），不要就留空 */
 * ================================================
 
 * 组装选项
 local opts transform(`TRANSFORM') p(`PW') tail(`TAIL')
 if "`WINSOR'" != "" local opts `opts' winsor(`WINSOR')
 if "`CLUSTER'" != "" local opts `opts' cluster(`CLUSTER')
-if "`WEIGHT'" != "" local opts `opts' weight(`WEIGHT')
+if "`WEIGHT'" != "" local opts `opts' aw(`WEIGHT')
 if "`FE'" != "none" {
     local opts `opts' fe(`FE')
     if "`FEID'" != "" local opts `opts' feid(`FEID')

@@ -16,7 +16,7 @@
 | 固定效应 | `fe(individual/time/both)` | 个体 / 时间 / 双向 FE（覆盖 oneclick 的 absorb） |
 | 变量变换 | `transform(none/basic/all)` | Y 与 X 各翻 raw/ln/asinh/sqrt/inv 交叉 |
 | 缩尾 | `winsor(1/5)` | 1%/5% 缩尾（拉回边界，不删样本） |
-| 加权 | `weight(var)` | WLS |
+| 加权 | `aw(var)` | WLS |
 | 聚类 | `cluster(var)` | 聚类稳健标准误 |
 | 单尾 | `tail(two/one)` | 方向已知改单尾 |
 | 目标显著性 | `p(0.05)` | 自由设定 |
@@ -51,7 +51,7 @@ oneclickplus price headroom trunk weight, core(mpg) p(0.05) transform(basic)
 ```stata
 oneclickplus depvar controls, core(varname) ///
     [p(0.05) transform(none|basic|all) winsor(1|5) ///
-     weight(var) cluster(var) tail(two|one) ///
+     aw(var) cluster(var) tail(two|one) ///
      fe(none|individual|time|both) feid(var) fetid(var)]
 ```
 
@@ -61,7 +61,7 @@ oneclickplus depvar controls, core(varname) ///
 - `transform()`：Y 与 X 的函数形式；basic = raw/ln/asinh，all = 再加 sqrt/inv
 - `winsor()`：1% 或 5% 缩尾
 - `fe()`：固定效应；个体/时间/双向，配 `feid()` / `fetid()` 指定面板 ID
-- `cluster()` / `weight()`：聚类稳健标准误 / WLS 权重
+- `cluster()` / `aw()`：聚类稳健标准误 / WLS 权重（`aw` 避开 Stata 的 weight 保留字）
 - `tail()`：单尾/双尾
 
 更多例子在 [`examples/`](examples/)。

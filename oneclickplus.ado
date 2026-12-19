@@ -120,7 +120,7 @@ end
 program define oneclickplus, rclass
     version 15
     syntax varlist(numeric) [if] [in], core(varname numeric) ///
-        [p(real 0.05) transform(str) winsor(str) weight(str) ///
+        [p(real 0.05) transform(str) winsor(str) aw(str) ///
          cluster(varname) tail(str) fe(str) feid(varname) fetid(varname)]
     local y : word 1 of `varlist'
     local ctrl : list varlist - y
@@ -202,8 +202,8 @@ program define oneclickplus, rclass
         }
     }
     local wvar ""
-    if "`weight'" != "" {
-        quietly gen double _ocp_w = `weight'
+    if "`aw'" != "" {
+        quietly gen double _ocp_w = `aw'
         local wvar _ocp_w
     }
     local clvar ""
