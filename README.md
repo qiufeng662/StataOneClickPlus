@@ -4,55 +4,53 @@
 
 中文 · [English](README_EN.md)
 
-Jump to: [`install`](#install) · [`manual install`](#manual-install) · [`citation`](#citation) · [`description`](#description) · [`authors`](#authors)
+跳转：[`安装`](#安装) · [`手动安装`](#手动安装) · [`引用`](#引用) · [`功能`](#功能) · [`作者`](#作者)
 
-## Recent updates
+## 最近更新
 
-- **version 1.0.0 (19dec2026)**: first release. Control-variable screening, fixed effects, WLS, cluster-robust SE, transformations, winsorization, and one-sided tests; automatic best-specification selection and reproducible code generation.
+- **version 1.0.0（2026-12-19）**：首个版本。支持控制变量筛选、固定效应、WLS、聚类稳健标准误、变量变换、缩尾、单尾检验，自动挑选最优规格并生成可复现代码。
 
-## Citation
+## 引用
 
-If you use `oneclickplus` in published work, please cite this repository:
+如果在发表成果中使用了 `oneclickplus`，请引用本仓库：
 
 ```
-eStata (2026). oneclickplus: Stata module for multi-dimensional specification search.
+eStata (2026). oneclickplus: Stata 多维设定搜索命令。
 https://github.com/qiufeng662/StataOneClickPlus
 ```
 
-The implementation is inspired by Shutter Zor's `oneclick` ([RePEc s459075](https://ideas.repec.org/c/boc/bocode/s459075.html)), but was written independently in Mata.
+实现参考了 Shutter Zor 的 `oneclick`（[RePEc s459075](https://ideas.repec.org/c/boc/bocode/s459075.html)），但核心引擎用 Mata 独立编写。
 
-## Install
+## 安装
 
-The fastest way: download this repository (Code → Download ZIP), unzip it, and open `examples/deliver.do` in Stata. The do-file finds `oneclickplus.ado` in the same repository automatically, so nothing else needs to be installed.
+最快的方式：下载本仓库（Code → Download ZIP），解压后在 Stata 里打开 `examples/deliver.do`。这个 do 文件会自动找到同一仓库里的 `oneclickplus.ado`，不用另外装命令。
 
-To make the command available from any directory, follow [Manual install](#manual-install). It takes about a minute.
+想让命令在任意目录都能用，按下面的[手动安装](#手动安装)操作，大约一分钟。
 
-## Manual install
+## 手动安装
 
-For a firewalled machine, download the zip by hand, extract it, and copy these two files into your personal ado directory (run `personal` in Stata to see the path):
+下载 zip 并解压，把下面两个文件复制到 Stata 的个人 ado 目录（在 Stata 输入 `personal` 查看路径，或 `personal dir` 直接打开目录）：
 
 - `oneclickplus.ado`
 - `oneclickplus.sthlp`
 
-Restart Stata. To uninstall, delete those two files. To check the installation, run `help oneclickplus`.
+重启 Stata。卸载时删掉这两个文件。输入 `help oneclickplus` 可以确认是否装好。
 
-## Description
+## 功能
 
-`oneclickplus` runs regressions over combinations of control variables and other specification choices, and reports the specifications in which a core explanatory variable reaches a target significance level. All options change the specification; none change the sample size.
+`oneclickplus` 在控制变量组合和其他设定上批量回归，找出核心解释变量达到指定显著水平（`p()`）的规格。所有选项只改设定，不删样本行。
 
-Features:
+- 控制变量的全部真子集（`oneclick` 的核心功能）
+- 个体、时间、双向固定效应
+- 因变量与核心变量的变换：raw、ln、asinh、sqrt、inv
+- 1% 或 5% 缩尾，把超出分位数的值拉回边界，不删观测
+- WLS 权重与聚类稳健标准误
+- 单尾或双尾检验
+- 自动挑选最优规格，生成可复现的 do 文件
 
-- All true subsets of the control variables (as in `oneclick`)
-- Individual, time, and two-way fixed effects
-- Transformations of the dependent and core variables: raw, ln, asinh, sqrt, inverse
-- Winsorization at 1% or 5%, pulling values back to bounds rather than dropping observations
-- WLS weights and cluster-robust standard errors
-- One-sided or two-sided tests
-- Automatic selection of the best specification and generation of reproducible do-file code
+引擎用 Mata 从 Gram 矩阵直接计算 t 值，不逐个子集调用 `regress`。所有子集共用同一份交叉乘积矩阵，每组只做一次小矩阵求逆。结果与 Stata 回归命令逐位一致（OLS 8.88e-16，聚类稳健 8.88e-15，WLS 3.44e-15，个体固定效应对比 `xtreg, fe` 7.11e-14）。144 个规格用时不到 0.1 秒，不跳过任何子集。
 
-The engine computes t statistics from the Gram matrix in Mata instead of calling `regress` once per subset. All subsets share the same cross-product matrices; each needs only a small matrix inversion. Results match Stata's regression commands to machine precision (OLS 8.88e-16, cluster robust 8.88e-15, WLS 3.44e-15, individual FE vs `xtreg, fe` 7.11e-14). 144 specifications run in under 0.1 seconds, with no subset skipped.
-
-## Syntax
+## 语法
 
 ```stata
 oneclickplus depvar controls, core(varname) ///
@@ -61,28 +59,28 @@ oneclickplus depvar controls, core(varname) ///
      fe(none|individual|time|both) feid(var) fetid(var)]
 ```
 
-`core()` is required and names the variable held fixed in every regression. See `help oneclickplus` for all options.
+`core()` 必填，指定在每次回归中保留、不参与筛选的核心解释变量。完整选项见 `help oneclickplus`。
 
-Stored results in `r()`: `r(nspecs)`, `r(nsig)`, `r(best_p)`, `r(best_t)`, `r(best_subset)`, `r(best_ytr)`, `r(best_xtr)`, `r(best_ws)`.
+`r()` 中保存：`r(nspecs)`、`r(nsig)`、`r(best_p)`、`r(best_t)`、`r(best_subset)`、`r(best_ytr)`、`r(best_xtr)`、`r(best_ws)`。
 
-## Examples
+## 示例
 
-- [`examples/deliver.do`](examples/deliver.do): edit the parameter block and run to generate reproducible code for the best specification
-- [`examples/demo_panel.do`](examples/demo_panel.do): panel data with individual fixed effects and cluster-robust standard errors
-- [`examples/best_spec_example.do`](examples/best_spec_example.do): sample of generated reproducible code
+- [`examples/deliver.do`](examples/deliver.do)：改参数块后运行，生成最优规格的可复现代码
+- [`examples/demo_panel.do`](examples/demo_panel.do)：面板数据，个体固定效应与聚类稳健标准误
+- [`examples/best_spec_example.do`](examples/best_spec_example.do)：生成的可复现代码样例
 
-## Getting help
+## 获取帮助
 
-If you find a bug, open an issue on [GitHub](https://github.com/qiufeng662/StataOneClickPlus/issues) with a minimal reproducible example.
+遇到 bug，请在 [GitHub Issues](https://github.com/qiufeng662/StataOneClickPlus/issues) 提 issue，附一个能复现的最小例子。
 
-## Authors
+## 作者
 
 eStata
 
-## Acknowledgments
+## 致谢
 
-Thanks to Shutter Zor, whose `oneclick` motivated this command, and to the Stata community for `reghdfe` and related tools.
+感谢 Shutter Zor 的 `oneclick` 启发了这个命令，以及 Stata 社区提供的 `reghdfe` 等工具。
 
-## License
+## 许可
 
-MIT. See [LICENSE](LICENSE).
+MIT，详见 [LICENSE](LICENSE)。
