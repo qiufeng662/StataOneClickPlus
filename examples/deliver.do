@@ -1,5 +1,5 @@
 * ============================================================
-*  deliver.do — 用户版：改几行，出「数据 + 组合 + 结果 + 可复制代码」
+*  deliver.do — 改参数块，运行，得到最优规格和可复现代码
 *  支持：变换 / 缩尾 / 加权 / 聚类 / 单尾 / 个体FE / 时间FE / 双向FE
 * ============================================================
 clear all
@@ -36,7 +36,7 @@ if "`FE'" != "none" {
     if "`FETID'" != "" local opts `opts' fetid(`FETID')
 }
 
-di _n "===== 全旋钮海选 ====="
+di _n "===== 搜索全部规格 ====="
 timer clear 1
 timer on 1
 oneclickplus `Y' `CTRL', core(`X') `opts'
@@ -117,5 +117,4 @@ file write fh "`regcmd'" _n
 file close fh
 di as txt "完整可复制代码 -> best_spec.do"
 
-log close
 exit
