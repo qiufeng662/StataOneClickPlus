@@ -1,66 +1,56 @@
 # oneclickplus
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) [![Stata 15+](https://img.shields.io/badge/Stata-15%2B-orange.svg)](https://www.stata.com/)
+[![version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/qiufeng662/StataOneClickPlus) [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2015-orange.svg)](https://www.stata.com/) [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-[中文](README.md)
+[中文](README.md) · English
 
-## Overview
+Jump to: [`install`](#install) · [`manual install`](#manual-install) · [`citation`](#citation) · [`description`](#description) · [`authors`](#authors)
 
-`oneclickplus` is a Stata command that runs regressions over combinations of control variables and other specification choices, and reports the specifications in which a core explanatory variable reaches a target significance level. It extends the community command [`oneclick`](https://github.com/ShutterZor/StataOneClick) with more search dimensions and a Mata-based engine. The implementation is independent and does not reuse the source of `oneclick`.
+## Recent updates
 
-It searches over:
+- **version 1.0.0 (19dec2026)**: first release. Control-variable screening, fixed effects, WLS, cluster-robust SE, transformations, winsorization, and one-sided tests; automatic best-specification selection and reproducible code generation.
 
-- `controls`: all true subsets of the control variables
-- `transform()`: function forms for the dependent and core variables (raw, ln, asinh, sqrt, inv)
-- `winsor()`: 1% or 5% winsorization
-- `fe()`: individual, time, or two-way fixed effects
-- `aw()` and `cluster()`: WLS weights and cluster-robust standard errors
-- `tail()`: one-sided or two-sided tests
+## Citation
 
-The control-variable screening and fixed effects of `oneclick` are covered. The other dimensions are additions. All options change the specification; none change the sample size.
-
-## Installation
-
-Download this repository (green Code button → Download ZIP) and unzip it into a folder. No separate Stata installation step is needed.
-
-Open `examples/deliver.do` in Stata, edit the marked parameters, and run the whole file. The do-file finds `oneclickplus.ado` in the same repository automatically.
-
-To use the `oneclickplus` command in your own do-files, put `oneclickplus.ado` in the same folder as your do-file.
-
-### Manual installation (optional)
-
-To make the command available from any directory, install it into Stata's personal ado directory:
-
-1. In the Stata command window, type `personal` and press Enter. Stata prints your personal ado directory, for example `C:\Users\yourname\ado\personal\`.
-2. Open that folder in your file manager (or type `personal dir` in Stata to open it directly).
-3. Copy `oneclickplus.ado` and `oneclickplus.sthlp` from this repository into it.
-4. Restart Stata.
-
-You can now use `oneclickplus` from any directory, and `help oneclickplus` shows the help file. To uninstall, delete those two files.
-
-## Usage
-
-```stata
-sysuse auto, clear
-oneclickplus price headroom trunk weight, core(mpg) p(0.05) transform(basic)
-```
-
-Example output:
+If you use `oneclickplus` in published work, please cite this repository:
 
 ```
-------------------------------------------------------------
-  oneclickplus v1.0 | 72 specs | N=74 | p<.05 | transform=basic | fe=none | tail=two
-------------------------------------------------------------
-  significant specs: 44 / 72
-  ----------------------------------------------------------
-  BEST: y=raw x=raw controls=( headroom)
-        b=   -.3984  se=    .0603  t=   -6.606  p= 3.95e-11
-  ----------------------------------------------------------
-  full results -> subset.dta
-------------------------------------------------------------
+eStata (2026). oneclickplus: Stata module for multi-dimensional specification search.
+https://github.com/qiufeng662/StataOneClickPlus
 ```
 
-It writes `subset.dta` to the current directory, with coefficients, standard errors, t and p values, sample size, and the settings of every specification.
+The implementation is inspired by Shutter Zor's `oneclick` ([RePEc s459075](https://ideas.repec.org/c/boc/bocode/s459075.html)), but was written independently in Mata.
+
+## Install
+
+The fastest way: download this repository (Code → Download ZIP), unzip it, and open `examples/deliver.do` in Stata. The do-file finds `oneclickplus.ado` in the same repository automatically, so nothing else needs to be installed.
+
+To make the command available from any directory, follow [Manual install](#manual-install). It takes about a minute.
+
+## Manual install
+
+For a firewalled machine, or to use the command from any directory, download the zip, extract it, and copy these two files into your personal ado directory (type `personal` in Stata to see the path, or `personal dir` to open it):
+
+- `oneclickplus.ado`
+- `oneclickplus.sthlp`
+
+Restart Stata. To uninstall, delete those two files. To check the installation, run `help oneclickplus`.
+
+## Description
+
+`oneclickplus` runs regressions over combinations of control variables and other specification choices, and reports the specifications in which a core explanatory variable reaches a target significance level. All options change the specification; none change the sample size.
+
+Features:
+
+- All true subsets of the control variables (as in `oneclick`)
+- Individual, time, and two-way fixed effects
+- Transformations of the dependent and core variables: raw, ln, asinh, sqrt, inverse
+- Winsorization at 1% or 5%, pulling values back to bounds rather than dropping observations
+- WLS weights and cluster-robust standard errors
+- One-sided or two-sided tests
+- Automatic selection of the best specification and generation of reproducible do-file code
+
+The engine computes t statistics from the Gram matrix in Mata instead of calling `regress` once per subset. All subsets share the same cross-product matrices; each needs only a small matrix inversion. Results match Stata's regression commands to machine precision (OLS 8.88e-16, cluster robust 8.88e-15, WLS 3.44e-15, individual FE vs `xtreg, fe` 7.11e-14). 144 specifications run in under 0.1 seconds, with no subset skipped.
 
 ## Syntax
 
@@ -71,39 +61,9 @@ oneclickplus depvar controls, core(varname) ///
      fe(none|individual|time|both) feid(var) fetid(var)]
 ```
 
-`core()` is required. It names the explanatory variable held fixed in every regression and is not screened. The other options:
+`core()` is required and names the variable held fixed in every regression. See `help oneclickplus` for all options.
 
-- `p()`: target two-sided p-value, default 0.05
-- `transform()`: function forms for Y and X; `basic` is raw / ln / asinh, `all` adds sqrt / inv
-- `winsor()`: winsorize Y and X at 1% or 5%, pulling values back to percentile bounds without dropping observations
-- `aw()`: WLS weight variable. The name `aw` avoids Stata's reserved `weight` keyword
-- `cluster()`: cluster-robust standard errors
-- `tail()`: one-sided or two-sided test, default two-sided
-- `fe()`: individual, time, or two-way fixed effects; use `feid()` / `fetid()` for panel IDs
-
-## Implementation
-
-For each subset of controls, the t statistic on the core variable is computed from the Gram matrix in Mata rather than by calling `regress` once per subset. All subsets share the same cross-product matrices; each needs only a small matrix inversion. Variance calculations support WLS and cluster-robust sandwich estimators. Fixed effects use the dummy-variable (LSDV) estimator.
-
-Results match Stata's regression commands to machine precision:
-
-| Case | Difference |
-| :--- | --- |
-| OLS | 8.88e-16 |
-| cluster robust | 8.88e-15 |
-| WLS | 3.44e-15 |
-| individual FE vs `xtreg, fe` | 7.11e-14 |
-
-144 specifications run in under 0.1 seconds. No subset is skipped.
-
-## Stored results
-
-The following are stored in `r()`:
-
-- `r(nspecs)`: number of specifications searched
-- `r(nsig)`: number of significant specifications
-- `r(best_p)`, `r(best_t)`: p-value and t statistic of the best specification
-- `r(best_subset)`, `r(best_ytr)`, `r(best_xtr)`, `r(best_ws)`: control variables and settings of the best specification
+Stored results in `r()`: `r(nspecs)`, `r(nsig)`, `r(best_p)`, `r(best_t)`, `r(best_subset)`, `r(best_ytr)`, `r(best_xtr)`, `r(best_ws)`.
 
 ## Examples
 
@@ -113,10 +73,16 @@ The following are stored in `r()`:
 
 ## Getting help
 
-If you find a bug, open an issue on [GitHub](https://github.com/qiufeng662/StataOneClickPlus/issues) with a minimal reproducible example. For command usage, see `help oneclickplus`.
+If you find a bug, open an issue on [GitHub](https://github.com/qiufeng662/StataOneClickPlus/issues) with a minimal reproducible example.
+
+## Authors
+
+eStata
+
+## Acknowledgments
+
+Thanks to Shutter Zor, whose `oneclick` motivated this command, and to the Stata community for `reghdfe` and related tools.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-Author: eStata
