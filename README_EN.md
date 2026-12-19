@@ -27,6 +27,17 @@ Open `examples/deliver.do` in Stata, edit the marked parameters, and run the who
 
 To use the `oneclickplus` command in your own do-files, put `oneclickplus.ado` in the same folder as your do-file.
 
+### Manual installation (optional)
+
+To make the command available from any directory, install it into Stata's personal ado directory:
+
+1. In the Stata command window, type `personal` and press Enter. Stata prints your personal ado directory, for example `C:\Users\yourname\ado\personal\`.
+2. Open that folder in your file manager (or type `personal dir` in Stata to open it directly).
+3. Copy `oneclickplus.ado` and `oneclickplus.sthlp` from this repository into it.
+4. Restart Stata.
+
+You can now use `oneclickplus` from any directory, and `help oneclickplus` shows the help file. To uninstall, delete those two files.
+
 ## Usage
 
 ```stata

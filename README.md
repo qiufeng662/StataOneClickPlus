@@ -27,6 +27,17 @@
 
 要在自己的 do 文件里直接用 `oneclickplus` 命令，把 `oneclickplus.ado` 和你的 do 文件放进同一个文件夹就行。
 
+### 手动安装（可选）
+
+想让命令在任意目录都能用，就把它装到 Stata 的个人目录：
+
+1. 在 Stata 命令窗口输入 `personal`，回车。屏幕会显示你的个人 ado 目录，例如 `C:\Users\你的用户名\ado\personal\`。
+2. 用文件管理器打开这个目录（也可以直接在 Stata 输入 `personal dir` 打开）。
+3. 把仓库里的 `oneclickplus.ado` 和 `oneclickplus.sthlp` 两个文件复制进去。
+4. 重启 Stata。
+
+之后在任何目录都能用 `oneclickplus` 命令，用 `help oneclickplus` 能看帮助。装错了或想卸载，把这两个文件删掉即可。
+
 ## 使用
 
 ```stata
