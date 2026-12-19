@@ -146,7 +146,7 @@ Panel data with individual fixed effects and cluster-robust SE:{p_end}
 {title:Author}
 
 {pstd}
-eStata {browse "https://github.com/qiufeng662/stata-oneclick-plus":oneclickplus project}{p_end}
+eStata {browse "https://github.com/qiufeng662/StataOneClickPlus":oneclickplus project}{p_end}
 {pstd}
 Inspired by Shutter Zor's {cmd:oneclick}. Independently implemented in Mata.{p_end}
 

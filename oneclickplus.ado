@@ -1,7 +1,7 @@
 *! version 1.0.0  19dec2026  eStata - oneclickplus
 *! Copyright (c) 2026 eStata. MIT License.
 *! Inspired by Shutter Zor's oneclick; independently implemented in Mata.
-*! Source: https://github.com/qiufeng662/stata-oneclick-plus
+*! Source: https://github.com/qiufeng662/StataOneClickPlus
 version 15
 mata:
 real matrix ocp_stats(real matrix Z, real vector y, real vector w, real vector cl, real matrix Klist, real scalar nfixed)
@@ -364,7 +364,7 @@ program define oneclickplus, rclass
     di as txt "  ----------------------------------------------------------"
     di as txt "  full results -> subset.dta"
     di as txt "{hline 60}"
-    di as txt "  eStata - oneclickplus | github.com/qiufeng662/stata-oneclick-plus"
+    di as txt "  eStata - oneclickplus | github.com/qiufeng662/StataOneClickPlus"
     di as txt "{hline 60}"
     return scalar nspecs = `total'
     return scalar nsig = `nsig'

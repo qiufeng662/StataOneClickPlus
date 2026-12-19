@@ -1,6 +1,8 @@
-# oneclickplus
+# StataOneClickPlus
 
-Stata 一键显著命令——`oneclick` 的完全升级版。
+Stata 一键显著命令（命令名：`oneclickplus`）——`oneclick` 的完全升级版。
+
+**仓库**：https://github.com/qiufeng662/StataOneClickPlus
 
 **设计原则**：先 100% 覆盖 `oneclick` 的全部能力，再谈提升与拓展。
 
