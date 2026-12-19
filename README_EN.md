@@ -21,13 +21,11 @@ The control-variable screening and fixed effects of `oneclick` are covered. The 
 
 ## Installation
 
-Copy `oneclickplus.ado` into a directory on Stata's ado path, then restart Stata. The personal directory (`ado/personal`, see `personal`) or the current working directory both work. The command is a single file with no dependencies beyond Stata itself.
+Download this repository (green Code button → Download ZIP) and unzip it into a folder. No separate Stata installation step is needed.
 
-Once SSC approval is complete, it can also be installed with:
+Open `examples/deliver.do` in Stata, edit the marked parameters, and run the whole file. The do-file finds `oneclickplus.ado` in the same repository automatically.
 
-```stata
-ssc install oneclickplus, replace
-```
+To use the `oneclickplus` command in your own do-files, put `oneclickplus.ado` in the same folder as your do-file.
 
 ## Usage
 

@@ -2,13 +2,16 @@
 clear all
 set more off
 capture log close
-* 把上一级目录的 ado 加入搜索路径，这样 clone 后直接运行本文件即可
+* 找 oneclickplus.ado：当前目录、上一级、上两级都试一遍
 local here : pwd
-local root = substr("`here'", 1, strrpos("`here'", "\")-1)
-capture adopath + "`root'"
+adopath + "`here'"
+local up1 = substr("`here'", 1, strrpos("`here'", "\")-1)
+if "`up1'" != "" adopath + "`up1'"
+local up2 = substr("`up1'", 1, strrpos("`up1'", "\")-1)
+if "`up2'" != "" adopath + "`up2'"
 capture which oneclickplus
 if _rc {
-    di as err "找不到 oneclickplus.ado，请把它放进 Stata 的 ado 搜索路径，或与 examples 同级"
+    di as err "找不到 oneclickplus.ado。请保持仓库目录结构，或把 ado 复制到 do 文件所在目录。"
     exit 111
 }
 log using "demo_panel.log", text replace

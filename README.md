@@ -21,13 +21,11 @@
 
 ## 安装
 
-把 `oneclickplus.ado` 放进 Stata 的 ado 搜索路径，重启 Stata。个人目录（`ado/personal`，运行 `personal` 可查看）或当前工作目录都可以。命令是单文件，除 Stata 本身外没有依赖。
+下载这个仓库（点绿色 Code 按钮 → Download ZIP），解压到一个文件夹。不用另外安装 Stata 命令。
 
-SSC 审核通过后也可以用：
+在 Stata 里打开 `examples/deliver.do`，改掉里面标好的参数，整段运行。这个 do 文件会自动找到同一仓库里的 `oneclickplus.ado`。
 
-```stata
-ssc install oneclickplus, replace
-```
+要在自己的 do 文件里直接用 `oneclickplus` 命令，把 `oneclickplus.ado` 和你的 do 文件放进同一个文件夹就行。
 
 ## 使用
 
