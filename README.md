@@ -8,6 +8,7 @@
 
 ## 最近更新
 
+- **2026-12-20**：收录到 SSC，可用 `ssc install oneclickplus` 安装
 - **version 1.0.0（2026-12-19）**：首个版本。支持控制变量筛选、固定效应、WLS、聚类稳健标准误、变量变换、缩尾、单尾检验，自动挑选最优规格并生成可复现代码。
 
 ## 引用
@@ -23,9 +24,19 @@ https://github.com/qiufeng662/StataOneClickPlus
 
 ## 安装
 
-最快的方式：下载本仓库（Code → Download ZIP），解压后在 Stata 里打开 `examples/deliver.do`。这个 do 文件会自动找到同一仓库里的 `oneclickplus.ado`，不用另外装命令。
+已经收录到 SSC，在 Stata 里直接装：
 
-想让命令在任意目录都能用，按下面的[手动安装](#手动安装)操作，大约一分钟。
+```stata
+ssc install oneclickplus, replace
+```
+
+这是最省事的方式，命令在任何目录都能用。
+
+不想装也可以：下载本仓库（Code → Download ZIP），解压后在 Stata 里打开 `examples/deliver.do`。这个 do 文件会自动找到同一仓库里的 `oneclickplus.ado`，不用另外装命令。
+
+想手动装到个人目录，按下面的[手动安装](#手动安装)操作，大约一分钟。
+
+> 后续更新会先发在 GitHub，再同步到 SSC。想第一时间拿到新版，关注这个仓库。
 
 ## 手动安装
 

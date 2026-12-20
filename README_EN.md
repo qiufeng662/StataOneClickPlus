@@ -8,6 +8,7 @@ Jump to: [`install`](#install) · [`manual install`](#manual-install) · [`quick
 
 ## Recent updates
 
+- **2026-12-20**: available on SSC via `ssc install oneclickplus`
 - **version 1.0.0 (19dec2026)**: first release. Control-variable screening, fixed effects, WLS, cluster-robust SE, transformations, winsorization, and one-sided tests; automatic best-specification selection and reproducible code generation.
 
 ## Citation
@@ -23,9 +24,19 @@ The implementation is inspired by Shutter Zor's `oneclick` ([RePEc s459075](http
 
 ## Install
 
-The fastest way: download this repository (Code → Download ZIP), unzip it, and open `examples/deliver.do` in Stata. The do-file finds `oneclickplus.ado` in the same repository automatically, so nothing else needs to be installed.
+The package is on SSC. Install it in Stata with:
 
-To make the command available from any directory, follow [Manual install](#manual-install). It takes about a minute.
+```stata
+ssc install oneclickplus, replace
+```
+
+This is the easiest option and makes the command available from any directory.
+
+Alternatively, download this repository (Code → Download ZIP), unzip it, and open `examples/deliver.do` in Stata. The do-file finds `oneclickplus.ado` in the same repository automatically, so nothing else needs to be installed.
+
+To install manually into your personal directory, see [Manual install](#manual-install). It takes about a minute.
+
+> Updates are released on GitHub first and then synced to SSC. Watch this repository to get new versions first.
 
 ## Manual install
 
