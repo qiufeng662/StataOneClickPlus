@@ -2,9 +2,8 @@
 {* *! version 1.0.0  19dec2026}{...}
 {title:Title}
 
-{p2colset 5 21 23 2}{...}
-{p2col:{hi:oneclickplus}{p_end} {hline 2}}Multi-dimensional specification search{p_end}
-{p2colreset}{...}
+{pstd}
+{cmd:oneclickplus}: Multi-dimensional specification search
 
 
 {marker syntax}{...}
@@ -96,7 +95,6 @@ With transformations and winsorization:{p_end}
 {synopt:{cmd:r(best_ytr)}}dependent-variable form of the best specification{p_end}
 {synopt:{cmd:r(best_xtr)}}core-variable form of the best specification{p_end}
 {synopt:{cmd:r(best_ws)}}winsorization setting of the best specification{p_end}
-{p2colreset}{...}
 
 
 {marker author}{...}
