@@ -1,4 +1,4 @@
-*! version 1.0.2  22dec2026  eStata - oneclickplus
+*! version 1.0.3  22dec2026  eStata - oneclickplus
 *! Copyright (c) 2026 eStata. MIT License.
 *! Inspired by Shutter Zor's oneclick; independently implemented in Mata.
 *! Source: https://github.com/qiufeng662/StataOneClickPlus
@@ -190,6 +190,8 @@ program define oneclickplus, rclass
     markout `touse' `core'
     if "`aw'" != "" {
         markout `touse' `aw'
+        * Stata 的 [aw] 会剔除权重<=0 的观测
+        quietly replace `touse' = 0 if `aw' <= 0 & `touse'
     }
     if "`cluster'" != "" {
         markout `touse' `cluster'
@@ -243,6 +245,13 @@ program define oneclickplus, rclass
     local clvar ""
     if "`cluster'" != "" {
         local clvar `cluster'
+        * 聚类数必须>=2，否则无法计算聚类稳健标准误
+        quietly levelsof `cluster', local(cllevels)
+        local nclusters : word count `cllevels'
+        if `nclusters' < 2 {
+            di as err "cluster() 变量只有 `nclusters' 个类别，聚类稳健标准误无法计算"
+            exit 198
+        }
     }
     * FE 虚拟变量 -> _ocp_f1..（序号）
     local nfixed 0
@@ -426,7 +435,7 @@ program define oneclickplus, rclass
     restore
     di ""
     di as txt "{hline 60}"
-    di as txt "  oneclickplus v1.0.2 | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail' | dir=`direction'"
+    di as txt "  oneclickplus v1.0.3 | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail' | dir=`direction'"
     di as txt "{hline 60}"
     di as txt "  significant specs: " as res `nsig' as txt " / `total'"
     if `total' == 0 {
