@@ -1,4 +1,4 @@
-*! version 1.0.1  22dec2026  eStata - oneclickplus
+*! version 1.0.2  22dec2026  eStata - oneclickplus
 *! Copyright (c) 2026 eStata. MIT License.
 *! Inspired by Shutter Zor's oneclick; independently implemented in Mata.
 *! Source: https://github.com/qiufeng662/StataOneClickPlus
@@ -9,10 +9,11 @@ real matrix ocp_stats(real matrix Z, real vector y, real vector w, real vector c
     real scalar i, k, ncols, K, N, df, bcore, ssr, s2, se, t, G, ncl, Krank
     real matrix xs, invGs, Gw, mid, Wm
     real vector yg_s, b, u, score, meat, sj
-    out = J(rows(Klist), 3, .)
+    out = J(rows(Klist), 4, .)
     N = rows(Z)
     ncols = cols(Z)
     ncl = (sum(cl) == 0 ? 0 : 1)
+    G = max(cl)
     for (i = 1; i <= rows(Klist); i++) {
         xs = (1, 2)
         for (k = 3; k <= ncols - nfixed; k++) {
@@ -65,6 +66,7 @@ real matrix ocp_stats(real matrix Z, real vector y, real vector w, real vector c
         out[i,1] = t
         out[i,2] = bcore
         out[i,3] = se
+        out[i,4] = (ncl == 1 ? G : 0)
     }
     return(out)
 }
@@ -174,6 +176,8 @@ program define oneclickplus, rclass
             exit 198
         }
     }
+    * 保护用户内存数据：命令内的 keep/drop/gen 都在临时副本上进行
+    preserve
     local forms raw
     if "`transform'" == "basic" {
         local forms "raw ln asinh"
@@ -267,7 +271,7 @@ program define oneclickplus, rclass
     }
     tempname res
     postfile `res' str500 subset str10 ytr str10 xtr str8 ws ///
-        double(b se t pval) int(N k positive) using subset.dta, replace
+        double(b se t pval) long N int(k positive g) using subset.dta, replace
     local nsig 0
     local total 0
     foreach yf of local forms {
@@ -354,6 +358,7 @@ program define oneclickplus, rclass
                 local t = ocp_stat[`i',1]
                 local b = ocp_stat[`i',2]
                 local se = ocp_stat[`i',3]
+                local g = ocp_stat[`i',4]
                 if (`t' == .) {
                     continue
                 }
@@ -365,21 +370,27 @@ program define oneclickplus, rclass
                 if "`direction'" == "negative" & `t' >= 0 {
                     continue
                 }
-                * p 值：单尾按指定方向，either 按实际方向
-                local pval = 2*normal(-abs(`t'))
+                * p 值：有聚类用 t(G-1)，无聚类用 t(N-K)；与 Stata 回归口径一致
+                if `g' > 1 {
+                    local dfp = `g' - 1
+                }
+                else {
+                    local dfp = `N' - `k'
+                }
+                local pval = 2*ttail(`dfp', abs(`t'))
                 if "`tail'" == "one" {
                     if "`direction'" == "positive" {
-                        local pval = normal(-`t')
+                        local pval = ttail(`dfp', `t')
                     }
                     else if "`direction'" == "negative" {
-                        local pval = normal(`t')
+                        local pval = 1 - ttail(`dfp', `t')
                     }
                     else {
-                        local pval = normal(-abs(`t'))
+                        local pval = ttail(`dfp', abs(`t'))
                     }
                 }
                 post `res' ("`subset'") ("`yf'") ("`xf'") ("`wsuf'") ///
-                    (`b') (`se') (`t') (`pval') (`N') (`k') (`positive')
+                    (`b') (`se') (`t') (`pval') (`N') (`k') (`positive') (`g')
                 if (`pval' < `p') {
                     local nsig = `nsig' + 1
                 }
@@ -388,7 +399,7 @@ program define oneclickplus, rclass
         }
     }
     postclose `res'
-    preserve
+    * 挑最优（外层 preserve 会在 restore 时恢复用户原始数据）
     use subset.dta, clear
     if _N > 0 {
         gen hasctrl = (trim(subset) != "")
@@ -415,7 +426,7 @@ program define oneclickplus, rclass
     restore
     di ""
     di as txt "{hline 60}"
-    di as txt "  oneclickplus v1.0.1 | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail' | dir=`direction'"
+    di as txt "  oneclickplus v1.0.2 | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail' | dir=`direction'"
     di as txt "{hline 60}"
     di as txt "  significant specs: " as res `nsig' as txt " / `total'"
     if `total' == 0 {
