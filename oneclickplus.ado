@@ -1,4 +1,4 @@
-*! version 1.0.0  19dec2026  eStata - oneclickplus
+*! version 1.0.1  22dec2026  eStata - oneclickplus
 *! Copyright (c) 2026 eStata. MIT License.
 *! Inspired by Shutter Zor's oneclick; independently implemented in Mata.
 *! Source: https://github.com/qiufeng662/StataOneClickPlus
@@ -121,7 +121,8 @@ program define oneclickplus, rclass
     version 15
     syntax varlist(numeric) [if] [in], core(varname numeric) ///
         [p(real 0.05) transform(str) winsor(str) aw(str) ///
-         cluster(varname) tail(str) fe(str) feid(varname) fetid(varname)]
+         cluster(varname) tail(str) fe(str) feid(varname) fetid(varname) ///
+         direction(str)]
     local y : word 1 of `varlist'
     local ctrl : list varlist - y
     local nctrl : list sizeof ctrl
@@ -149,6 +150,13 @@ program define oneclickplus, rclass
         di as err "tail() = two|one"
         exit 198
     }
+    if "`direction'" == "" {
+        local direction either
+    }
+    if !inlist("`direction'", "either", "positive", "negative") {
+        di as err "direction() = either|positive|negative"
+        exit 198
+    }
     if "`fe'" == "" {
         local fe none
     }
@@ -173,7 +181,7 @@ program define oneclickplus, rclass
     if "`transform'" == "all" {
         local forms "raw ln asinh sqrt inv"
     }
-    * 用 marksample 处理 if/in 与 varlist 的缺失，再 markout 补上其他变量
+    * 样本标记：varlist + core + aw + cluster + FE ID 都不能缺
     marksample touse
     markout `touse' `core'
     if "`aw'" != "" {
@@ -192,6 +200,9 @@ program define oneclickplus, rclass
     local N = _N
     capture quietly drop _ocp_*
     quietly gen double _ocp_const = 1
+
+    * 内部变量一律用序号命名，避开原变量名长度限制
+    * 因变量 -> _ocp_y, 核心变量 -> _ocp_x, 控制变量 -> _ocp_c1.._ocp_cK
     local wsuf raw
     if "`winsor'" != "" {
         if !inlist("`winsor'", "1", "5", "01", "05") {
@@ -206,13 +217,18 @@ program define oneclickplus, rclass
         }
         local wph = `=100-`wpl''
         local wsuf w`winsor'
+        quietly gen double _ocp_y = `y'
+        quietly gen double _ocp_x = `core'
         foreach v of varlist `y' `core' {
             quietly _pctile `v', p(`wpl' `wph')
             local lo = r(r1)
             local hi = r(r2)
-            quietly gen double _ocp_ws_`v' = `v'
-            quietly replace _ocp_ws_`v' = `lo' if _ocp_ws_`v' < `lo'
-            quietly replace _ocp_ws_`v' = `hi' if _ocp_ws_`v' > `hi'
+            local tv _ocp_y
+            if "`v'" == "`core'" {
+                local tv _ocp_x
+            }
+            quietly replace `tv' = `lo' if `tv' < `lo'
+            quietly replace `tv' = `hi' if `tv' > `hi'
         }
     }
     local wvar ""
@@ -224,25 +240,31 @@ program define oneclickplus, rclass
     if "`cluster'" != "" {
         local clvar `cluster'
     }
-    local dum_ind ""
-    local dum_time ""
+    * FE 虚拟变量 -> _ocp_f1..（序号）
+    local nfixed 0
+    local fevars ""
     if inlist("`fe'", "individual", "both") {
         capture quietly drop _ocp_feid_*
         quietly tab `feid', gen(_ocp_feid_)
         unab fedall : _ocp_feid_*
         gettoken first rest : fedall
-        local dum_ind `rest'
+        foreach d of local rest {
+            local nfixed = `nfixed' + 1
+            quietly gen double _ocp_f`nfixed' = `d'
+            local fevars `fevars' _ocp_f`nfixed'
+        }
     }
     if inlist("`fe'", "time", "both") {
         capture quietly drop _ocp_fetid_*
         quietly tab `fetid', gen(_ocp_fetid_)
         unab fetall : _ocp_fetid_*
         gettoken first rest : fetall
-        local dum_time `rest'
+        foreach d of local rest {
+            local nfixed = `nfixed' + 1
+            quietly gen double _ocp_f`nfixed' = `d'
+            local fevars `fevars' _ocp_f`nfixed'
+        }
     }
-    local nfixed_ind : list sizeof dum_ind
-    local nfixed_time : list sizeof dum_time
-    local nfixed = `nfixed_ind' + `nfixed_time'
     tempname res
     postfile `res' str500 subset str10 ytr str10 xtr str8 ws ///
         double(b se t pval) int(N k positive) using subset.dta, replace
@@ -250,14 +272,17 @@ program define oneclickplus, rclass
     local total 0
     foreach yf of local forms {
         foreach xf of local forms {
-            local ybase `y'
-            local xbase `core'
-            if "`winsor'" != "" {
-                local ybase _ocp_ws_`y'
-                local xbase _ocp_ws_`core'
-            }
-            capture quietly drop _ocp_tx
+            * 变换后的 Y/X -> _ocp_ty/_ocp_tx（固定短名）
+            capture quietly drop _ocp_tx _ocp_ty
             quietly gen double _ocp_tx = .
+            quietly gen double _ocp_ty = .
+            * X 变换
+            if "`winsor'" != "" {
+                local xbase _ocp_x
+            }
+            else {
+                local xbase `core'
+            }
             summ `xbase', meanonly
             local xmin = r(min)
             if "`xf'" == "raw" {
@@ -275,10 +300,13 @@ program define oneclickplus, rclass
             if "`xf'" == "inv" {
                 quietly replace _ocp_tx = 1/(`xbase' - `xmin' + 1)
             }
-            summ _ocp_tx, meanonly
-            quietly replace _ocp_tx = _ocp_tx - r(mean)
-            capture quietly drop _ocp_ty
-            quietly gen double _ocp_ty = .
+            * Y 变换
+            if "`winsor'" != "" {
+                local ybase _ocp_y
+            }
+            else {
+                local ybase `y'
+            }
             summ `ybase', meanonly
             local ymin = r(min)
             if "`yf'" == "raw" {
@@ -296,28 +324,19 @@ program define oneclickplus, rclass
             if "`yf'" == "inv" {
                 quietly replace _ocp_ty = 1/(`ybase' - `ymin' + 1)
             }
-            summ _ocp_ty, meanonly
-            quietly replace _ocp_ty = _ocp_ty - r(mean)
-            capture quietly drop _ocp_z_*
+            * 控制变量去均值 -> 序号 _ocp_c1..（固定短名）
+            capture quietly drop _ocp_v*
+            local ci 0
             foreach c of local ctrl {
+                local ci = `ci' + 1
                 summ `c', meanonly
-                quietly gen double _ocp_z_`c' = `c' - r(mean)
+                quietly gen double _ocp_v`ci' = `c' - r(mean)
             }
             local Z _ocp_const _ocp_tx
-            foreach c of local ctrl {
-                local Z `Z' _ocp_z_`c'
+            forvalues j = 1/`nctrl' {
+                local Z `Z' _ocp_v`j'
             }
-            capture quietly drop _ocp_fe_*
-            local fedummies ""
-            foreach d of local dum_ind {
-                quietly gen double _ocp_fe_`d' = `d'
-                local fedummies `fedummies' _ocp_fe_`d'
-            }
-            foreach d of local dum_time {
-                quietly gen double _ocp_fe_`d' = `d'
-                local fedummies `fedummies' _ocp_fe_`d'
-            }
-            local Z `Z' `fedummies'
+            local Z `Z' `fevars'
             local Zlist `"`Z'"'
             mata: ocp_run("`Zlist'", "_ocp_ty", "`wvar'", "`clvar'", `nctrl', `nfixed')
             local M = rowsof(ocp_stat)
@@ -338,11 +357,27 @@ program define oneclickplus, rclass
                 if (`t' == .) {
                     continue
                 }
+                local positive = (`t' > 0)
+                * 方向筛选
+                if "`direction'" == "positive" & `t' <= 0 {
+                    continue
+                }
+                if "`direction'" == "negative" & `t' >= 0 {
+                    continue
+                }
+                * p 值：单尾按指定方向，either 按实际方向
                 local pval = 2*normal(-abs(`t'))
                 if "`tail'" == "one" {
-                    local pval = normal(-abs(`t'))
+                    if "`direction'" == "positive" {
+                        local pval = normal(-`t')
+                    }
+                    else if "`direction'" == "negative" {
+                        local pval = normal(`t')
+                    }
+                    else {
+                        local pval = normal(-abs(`t'))
+                    }
                 }
-                local positive = (`t' > 0)
                 post `res' ("`subset'") ("`yf'") ("`xf'") ("`wsuf'") ///
                     (`b') (`se') (`t') (`pval') (`N') (`k') (`positive')
                 if (`pval' < `p') {
@@ -355,26 +390,43 @@ program define oneclickplus, rclass
     postclose `res'
     preserve
     use subset.dta, clear
-    gen hasctrl = (trim(subset) != "")
-    gsort -hasctrl pval k
-    local best_p = pval[1]
-    local best_rank_y = ytr[1]
-    local best_rank_x = xtr[1]
-    local best_subset = subset[1]
-    local best_t = t[1]
-    local best_b = b[1]
-    local best_se = se[1]
-    local best_ws = ws[1]
+    if _N > 0 {
+        gen hasctrl = (trim(subset) != "")
+        gsort -hasctrl pval k
+        local best_p = pval[1]
+        local best_rank_y = ytr[1]
+        local best_rank_x = xtr[1]
+        local best_subset = subset[1]
+        local best_t = t[1]
+        local best_b = b[1]
+        local best_se = se[1]
+        local best_ws = ws[1]
+    }
+    else {
+        local best_p .
+        local best_rank_y ""
+        local best_rank_x ""
+        local best_subset ""
+        local best_t .
+        local best_b .
+        local best_se .
+        local best_ws ""
+    }
     restore
     di ""
     di as txt "{hline 60}"
-    di as txt "  oneclickplus v1.0 | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail'"
+    di as txt "  oneclickplus v1.0.1 | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail' | dir=`direction'"
     di as txt "{hline 60}"
     di as txt "  significant specs: " as res `nsig' as txt " / `total'"
-    di as txt "  ----------------------------------------------------------"
-    di as txt "  BEST: y=`best_rank_y' x=`best_rank_x' controls=(" as res "`best_subset'" as txt ")"
-    di as txt "        b=" as res %9.4g `best_b' as txt "  se=" as res %9.4g `best_se' ///
-        as txt "  t=" as res %9.4g `best_t' as txt "  p=" as res %9.4g `best_p'
+    if `total' == 0 {
+        di as txt "  no valid specifications found (check for constant core variable)"
+    }
+    else {
+        di as txt "  ----------------------------------------------------------"
+        di as txt "  BEST: y=`best_rank_y' x=`best_rank_x' controls=(" as res "`best_subset'" as txt ")"
+        di as txt "        b=" as res %9.4g `best_b' as txt "  se=" as res %9.4g `best_se' ///
+            as txt "  t=" as res %9.4g `best_t' as txt "  p=" as res %9.4g `best_p'
+    }
     di as txt "  ----------------------------------------------------------"
     di as txt "  full results -> subset.dta"
     di as txt "{hline 60}"

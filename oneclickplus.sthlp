@@ -13,7 +13,7 @@
 {cmd:oneclickplus} {depvar} {controls} {ifin}, {opth core(varname)}
 {opt p(#)} {opt transform(str)} {opt winsor(str)} {opth aw(varname)}
 {opth cluster(varname)} {opt tail(str)} {opt fe(str)}
-{opth feid(varname)} {opth fetid(varname)}
+{opth feid(varname)} {opth fetid(varname)} {opt direction(str)}
 
 
 {marker description}{...}
@@ -60,7 +60,12 @@ of {cmd:weight} to avoid Stata's reserved keyword.
 
 {phang}
 {opt tail(str)} selects a two-sided ({cmd:two}, default) or one-sided
-({cmd:one}) test.
+({cmd:one}) test. With {cmd:one}, the p-value follows {opt direction()}.
+
+{phang}
+{opt direction(str)} restricts results to the expected sign: {cmd:either}
+(default), {cmd:positive}, or {cmd:negative}. With {cmd:tail(one)}, the
+one-sided p-value is computed in that direction.
 
 {phang}
 {opt fe(str)} adds fixed effects: {cmd:individual}, {cmd:time}, or {cmd:both}.

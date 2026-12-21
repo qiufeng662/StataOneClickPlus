@@ -92,7 +92,7 @@ If nothing is significant, add `transform(basic)` to try ln, asinh, and other fu
 oneclickplus price headroom trunk weight, core(mpg) p(0.05) transform(basic)
 ```
 
-Other options: winsor(5) to winsorize, cluster(var) for cluster-robust SE, aw(var) for WLS weights, tail(one) for a one-sided test, fe(individual) feid(var) for individual fixed effects.
+Other options: winsor(5) to winsorize, cluster(var) for cluster-robust SE, aw(var) for WLS weights, tail(one) for a one-sided test, fe(individual) feid(var) for individual fixed effects, direction(positive|negative) to keep only the expected sign.
 
 The run writes two files to the current directory: `subset.dta` with all specifications (coefficients, standard errors, t and p values), and `best_spec.do` with reproducible code for the best specification.
 
@@ -109,7 +109,8 @@ keep if positive == 1
 oneclickplus depvar controls, core(varname) ///
     [p(0.05) transform(none|basic|all) winsor(1|5) ///
      aw(var) cluster(var) tail(two|one) ///
-     fe(none|individual|time|both) feid(var) fetid(var)]
+     fe(none|individual|time|both) feid(var) fetid(var) ///
+     direction(either|positive|negative)]
 ```
 
 `core()` is required and names the variable held fixed in every regression. See `help oneclickplus` for all options.
