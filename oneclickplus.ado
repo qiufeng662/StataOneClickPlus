@@ -173,7 +173,21 @@ program define oneclickplus, rclass
     if "`transform'" == "all" {
         local forms "raw ln asinh sqrt inv"
     }
+    * 用 marksample 处理 if/in 与 varlist 的缺失，再 markout 补上其他变量
     marksample touse
+    markout `touse' `core'
+    if "`aw'" != "" {
+        markout `touse' `aw'
+    }
+    if "`cluster'" != "" {
+        markout `touse' `cluster'
+    }
+    if inlist("`fe'", "individual", "both") {
+        markout `touse' `feid'
+    }
+    if inlist("`fe'", "time", "both") {
+        markout `touse' `fetid'
+    }
     quietly keep if `touse'
     local N = _N
     capture quietly drop _ocp_*
