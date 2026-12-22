@@ -1,4 +1,4 @@
-*! version 1.0.3  22dec2026  eStata - oneclickplus
+*! version 1.0.4  23dec2026  eStata - oneclickplus
 *! Copyright (c) 2026 eStata. MIT License.
 *! Inspired by Shutter Zor's oneclick; independently implemented in Mata.
 *! Source: https://github.com/qiufeng662/StataOneClickPlus
@@ -124,9 +124,13 @@ program define oneclickplus, rclass
     syntax varlist(numeric) [if] [in], core(varname numeric) ///
         [p(real 0.05) transform(str) winsor(str) aw(str) ///
          cluster(varname) tail(str) fe(str) feid(varname) fetid(varname) ///
-         direction(str)]
+         direction(str) always(varlist numeric)]
     local y : word 1 of `varlist'
     local ctrl : list varlist - y
+    * always() 变量并入控制变量表（允许不在位置参数里重复写）
+    if "`always'" != "" {
+        local ctrl : list ctrl | always
+    }
     local nctrl : list sizeof ctrl
     if "`core'" == "`y'" {
         di as err "core() cannot equal depvar"
@@ -137,7 +141,16 @@ program define oneclickplus, rclass
             di as err "core() var cannot be in controls"
             exit 198
         }
+        if "`c'" == "`y'" {
+            di as err "depvar cannot appear in controls or always()"
+            exit 198
+        }
     }
+    * 自由候选 = ctrl 去掉 always；必控数并入 nfixed
+    local free : list ctrl - always
+    local nfree : list sizeof free
+    local nalways : list sizeof always
+    local nfixed_base = `nalways'
     if "`transform'" == "" {
         local transform none
     }
@@ -188,6 +201,9 @@ program define oneclickplus, rclass
     * 样本标记：varlist + core + aw + cluster + FE ID 都不能缺
     marksample touse
     markout `touse' `core'
+    if "`always'" != "" {
+        markout `touse' `always'
+    }
     if "`aw'" != "" {
         markout `touse' `aw'
         * Stata 的 [aw] 会剔除权重<=0 的观测
@@ -278,6 +294,7 @@ program define oneclickplus, rclass
             local fevars `fevars' _ocp_f`nfixed'
         }
     }
+    local nfixed_total = `nfixed' + `nalways'
     tempname res
     postfile `res' str500 subset str10 ytr str10 xtr str8 ws ///
         double(b se t pval) long N int(k positive g) using subset.dta, replace
@@ -337,27 +354,36 @@ program define oneclickplus, rclass
             if "`yf'" == "inv" {
                 quietly replace _ocp_ty = 1/(`ybase' - `ymin' + 1)
             }
-            * 控制变量去均值 -> 序号 _ocp_c1..（固定短名）
-            capture quietly drop _ocp_v*
+            * 自由候选去均值 -> _ocp_v1..；必控去均值 -> _ocp_a1..（永远选中）
+            capture quietly drop _ocp_v* _ocp_a*
             local ci 0
-            foreach c of local ctrl {
+            foreach c of local free {
                 local ci = `ci' + 1
                 summ `c', meanonly
                 quietly gen double _ocp_v`ci' = `c' - r(mean)
             }
+            local ai 0
+            foreach c of local always {
+                local ai = `ai' + 1
+                summ `c', meanonly
+                quietly gen double _ocp_a`ai' = `c' - r(mean)
+            }
             local Z _ocp_const _ocp_tx
-            forvalues j = 1/`nctrl' {
+            forvalues j = 1/`nfree' {
                 local Z `Z' _ocp_v`j'
+            }
+            forvalues j = 1/`nalways' {
+                local Z `Z' _ocp_a`j'
             }
             local Z `Z' `fevars'
             local Zlist `"`Z'"'
-            mata: ocp_run("`Zlist'", "_ocp_ty", "`wvar'", "`clvar'", `nctrl', `nfixed')
+            mata: ocp_run("`Zlist'", "_ocp_ty", "`wvar'", "`clvar'", `nfree', `nfixed_total')
             local M = rowsof(ocp_stat)
             forvalues i = 1/`M' {
                 local subset ""
-                local k 2
+                local k = 2 + `nalways'
                 local j 1
-                foreach c of local ctrl {
+                foreach c of local free {
                     if (ocp_KL[`i',`j'] == 1) {
                         local subset "`subset' `c'"
                         local k = `k' + 1
@@ -435,7 +461,7 @@ program define oneclickplus, rclass
     restore
     di ""
     di as txt "{hline 60}"
-    di as txt "  oneclickplus v1.0.3 | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail' | dir=`direction'"
+    di as txt "  oneclickplus v1.0.4 | `total' specs | N=`N' | p<`p' | transform=`transform' | fe=`fe' | tail=`tail' | dir=`direction' | always=`always'"
     di as txt "{hline 60}"
     di as txt "  significant specs: " as res `nsig' as txt " / `total'"
     if `total' == 0 {

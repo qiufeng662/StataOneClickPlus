@@ -8,6 +8,8 @@
 
 ## 最近更新
 
+- **2026-12-23（v1.0.4）**：新增 `always()` 选项，指定每次回归都必须带的控制变量（如 `size`）；必控变量不参与穷举，规格数按剩余候选计算。
+- **2026-12-22（v1.0.3）**：N 改 long、聚类 p 值改用 t(G-1)、preserve 保护用户数据、剔除缺失与零权重观测、单聚类报错、长变量名支持、新增 direction()。
 - **2026-12-20**：收录到 SSC，可用 `ssc install oneclickplus` 安装
 - **version 1.0.0（2026-12-19）**：首个版本。支持控制变量筛选、固定效应、WLS、聚类稳健标准误、变量变换、缩尾、单尾检验，自动挑选最优规格并生成可复现代码。
 
@@ -90,7 +92,7 @@ oneclickplus 因变量 控制变量1 控制变量2 控制变量3, core(核心变
 oneclickplus price headroom trunk weight, core(mpg) p(0.05) transform(basic)
 ```
 
-其他可选：winsor(5) 缩尾，cluster(变量) 聚类稳健，aw(变量) 加权，tail(one) 单尾，fe(individual) feid(变量) 个体固定效应，direction(positive/negative) 只保留预期方向的规格。
+其他可选：winsor(5) 缩尾，cluster(变量) 聚类稳健，aw(变量) 加权，tail(one) 单尾，fe(individual) feid(变量) 个体固定效应，direction(positive/negative) 只保留预期方向的规格，always(size lev) 指定每次回归都必须带的控制变量。
 
 跑完当前目录生成 `subset.dta`（全部规格的系数、标准误、t 值、p 值）和 `best_spec.do`（最优规格的可复现代码，直接运行即可复现）。
 
@@ -108,7 +110,7 @@ oneclickplus depvar controls, core(varname) ///
     [p(0.05) transform(none|basic|all) winsor(1|5) ///
      aw(var) cluster(var) tail(two|one) ///
      fe(none|individual|time|both) feid(var) fetid(var) ///
-     direction(either|positive|negative)]
+     direction(either|positive|negative) always(varlist)]
 ```
 
 `core()` 必填，指定在每次回归中保留、不参与筛选的核心解释变量。完整选项见 `help oneclickplus`。

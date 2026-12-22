@@ -14,6 +14,7 @@
 {opt p(#)} {opt transform(str)} {opt winsor(str)} {opth aw(varname)}
 {opth cluster(varname)} {opt tail(str)} {opt fe(str)}
 {opth feid(varname)} {opth fetid(varname)} {opt direction(str)}
+{opt always(varlist)}
 
 
 {marker description}{...}
@@ -66,6 +67,12 @@ of {cmd:weight} to avoid Stata's reserved keyword.
 {opt direction(str)} restricts results to the expected sign: {cmd:either}
 (default), {cmd:positive}, or {cmd:negative}. With {cmd:tail(one)}, the
 one-sided p-value is computed in that direction.
+
+{phang}
+{opt always(varlist)} specifies control variables that must be included in every
+regression, such as {cmd:size}. They are fixed while the remaining controls are
+screened. They may also be listed in {it:controls}. Multiple variables are
+allowed.
 
 {phang}
 {opt fe(str)} adds fixed effects: {cmd:individual}, {cmd:time}, or {cmd:both}.
