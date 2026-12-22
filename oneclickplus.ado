@@ -303,7 +303,8 @@ program define oneclickplus, rclass
     foreach yf of local forms {
         foreach xf of local forms {
             * 变换后的 Y/X -> _ocp_ty/_ocp_tx（固定短名）
-            capture quietly drop _ocp_tx _ocp_ty
+            capture quietly drop _ocp_tx
+            capture quietly drop _ocp_ty
             quietly gen double _ocp_tx = .
             quietly gen double _ocp_ty = .
             * X 变换
@@ -355,7 +356,8 @@ program define oneclickplus, rclass
                 quietly replace _ocp_ty = 1/(`ybase' - `ymin' + 1)
             }
             * 自由候选去均值 -> _ocp_v1..；必控去均值 -> _ocp_a1..（永远选中）
-            capture quietly drop _ocp_v* _ocp_a*
+            capture quietly drop _ocp_v*
+            capture quietly drop _ocp_a*
             local ci 0
             foreach c of local free {
                 local ci = `ci' + 1
