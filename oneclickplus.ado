@@ -6,14 +6,17 @@ version 15
 mata:
 real matrix ocp_stats(real matrix Z, real vector y, real vector w, real vector cl, real matrix Klist, real scalar nfixed)
 {
-    real scalar i, k, ncols, K, N, df, bcore, ssr, s2, se, t, G, ncl, Krank
-    real matrix xs, invGs, Gw, mid, Wm
-    real vector yg_s, b, u, score, meat, sj
+    real scalar i, k, ncols, K, N, df, bcore, ssr, s2, se, t, G, ncl, Krank, yy
+    real matrix xs, invGs, Gw, mid, Wm, Gfull, score, meat, sj
+    real vector yg_s, b, u, yfull
     out = J(rows(Klist), 4, .)
     N = rows(Z)
     ncols = cols(Z)
     ncl = (sum(cl) == 0 ? 0 : 1)
     G = max(cl)
+    Gfull = cross(Z, w :* Z)
+    yfull = cross(Z, w :* y)
+    yy = sum(w :* (y :^ 2))
     for (i = 1; i <= rows(Klist); i++) {
         xs = (1, 2)
         for (k = 3; k <= ncols - nfixed; k++) {
@@ -25,18 +28,16 @@ real matrix ocp_stats(real matrix Z, real vector y, real vector w, real vector c
             xs = (xs, k)
         }
         K = cols(xs)
-        Wm = w * J(1, K, 1)
-        Gw = cross(Z[,xs], Wm :* Z[,xs])
-        yg_s = cross(Z[,xs], w :* y)
+        Gw = Gfull[xs, xs]
+        yg_s = yfull[xs]
         invGs = invsym(Gw)
         if (invGs[2,2] <= 0) {
             continue
         }
         b = invGs * yg_s
         bcore = b[2]
-        u = y - Z[,xs] * b
         if (ncl == 0) {
-            ssr = sum(w :* (u :^ 2))
+            ssr = yy - sum(b :* yg_s)
             Krank = rank(Gw)
             df = N - Krank
             if (df <= 0 | ssr <= 0) {
@@ -46,9 +47,10 @@ real matrix ocp_stats(real matrix Z, real vector y, real vector w, real vector c
             se = sqrt(s2 * invGs[2,2])
         }
         else {
+            Wm = w * J(1, K, 1)
+            u = y - Z[,xs] * b
             score = (Wm :* (u * J(1, K, 1))) :* Z[,xs]
             meat = J(K, K, 0)
-            G = max(cl)
             for (k = 1; k <= G; k++) {
                 sj = colsum(score :* (cl :== k))
                 meat = meat + sj' * sj
