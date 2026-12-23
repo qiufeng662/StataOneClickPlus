@@ -14,7 +14,7 @@
 {opt p(#)} {opt transform(str)} {opt winsor(str)} {opth aw(varname)}
 {opth cluster(varname)} {opt tail(str)} {opt fe(str)}
 {opth feid(varname)} {opth fetid(varname)} {opt direction(str)}
-{opt always(varlist)}
+{opt always(varlist)} {opt save(str)}
 
 
 {marker description}{...}
@@ -73,6 +73,10 @@ one-sided p-value is computed in that direction.
 regression, such as {cmd:size}. They are fixed while the remaining controls are
 screened. They may also be listed in {it:controls}. Multiple variables are
 allowed.
+
+{phang}
+{opt save(str)} sets the output filename for the full results dataset. Default
+is {cmd:subset.dta} in the current directory.
 
 {phang}
 {opt fe(str)} adds fixed effects: {cmd:individual}, {cmd:time}, or {cmd:both}.

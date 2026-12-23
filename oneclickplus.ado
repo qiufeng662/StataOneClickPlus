@@ -126,7 +126,7 @@ program define oneclickplus, rclass
     syntax varlist(numeric) [if] [in], core(varname numeric) ///
         [p(real 0.05) transform(str) winsor(str) aw(str) ///
          cluster(varname) tail(str) fe(str) feid(varname) fetid(varname) ///
-         direction(str) always(varlist numeric)]
+         direction(str) always(varlist numeric) save(str)]
     local y : word 1 of `varlist'
     local ctrl : list varlist - y
     * always() 变量并入控制变量表（允许不在位置参数里重复写）
@@ -297,9 +297,15 @@ program define oneclickplus, rclass
         }
     }
     local nfixed_total = `nfixed' + `nalways'
+    local nforms : word count `forms'
+    local est_specs = `nforms'*`nforms' * 2^`nfree'
+    di as txt "  oneclickplus: searching up to `est_specs' specifications (N=`N', free controls=`nfree', always=`nalways')"
+    if "`save'" == "" {
+        local save subset.dta
+    }
     tempname res
     postfile `res' str500 subset str10 ytr str10 xtr str8 ws ///
-        double(b se t pval) long N int(k positive g) using subset.dta, replace
+        double(b se t pval) long N int(k positive g) using "`save'", replace
     local nsig 0
     local total 0
     foreach yf of local forms {
@@ -439,7 +445,7 @@ program define oneclickplus, rclass
     }
     postclose `res'
     * 挑最优（外层 preserve 会在 restore 时恢复用户原始数据）
-    use subset.dta, clear
+    use "`save'", clear
     if _N > 0 {
         gen hasctrl = (trim(subset) != "")
         gsort -hasctrl pval k
@@ -451,6 +457,7 @@ program define oneclickplus, rclass
         local best_b = b[1]
         local best_se = se[1]
         local best_ws = ws[1]
+        local best_g = g[1]
     }
     else {
         local best_p .
@@ -461,6 +468,7 @@ program define oneclickplus, rclass
         local best_b .
         local best_se .
         local best_ws ""
+        local best_g 0
     }
     restore
     di ""
@@ -478,7 +486,7 @@ program define oneclickplus, rclass
             as txt "  t=" as res %9.4g `best_t' as txt "  p=" as res %9.4g `best_p'
     }
     di as txt "  ----------------------------------------------------------"
-    di as txt "  full results -> subset.dta"
+    di as txt "  full results -> `save'"
     di as txt "{hline 60}"
     di as txt "  eStata - oneclickplus | github.com/qiufeng662/StataOneClickPlus"
     di as txt "{hline 60}"
@@ -486,6 +494,9 @@ program define oneclickplus, rclass
     return scalar nsig = `nsig'
     return scalar best_p = `best_p'
     return scalar best_t = `best_t'
+    return scalar best_b = `best_b'
+    return scalar best_se = `best_se'
+    return scalar best_g = `best_g'
     return local best_subset = "`best_subset'"
     return local best_ytr = "`best_rank_y'"
     return local best_xtr = "`best_rank_x'"

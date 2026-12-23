@@ -92,7 +92,7 @@ oneclickplus 因变量 控制变量1 控制变量2 控制变量3, core(核心变
 oneclickplus price headroom trunk weight, core(mpg) p(0.05) transform(basic)
 ```
 
-其他可选：winsor(5) 缩尾，cluster(变量) 聚类稳健，aw(变量) 加权，tail(one) 单尾，fe(individual) feid(变量) 个体固定效应，direction(positive/negative) 只保留预期方向的规格，always(size lev) 指定每次回归都必须带的控制变量。
+其他可选：winsor(5) 缩尾，cluster(变量) 聚类稳健，aw(变量) 加权，tail(one) 单尾，fe(individual) feid(变量) 个体固定效应，direction(positive/negative) 只保留预期方向的规格，always(size lev) 指定每次回归都必须带的控制变量，save("结果.dta") 指定结果文件名（默认 subset.dta）。
 
 跑完当前目录生成 `subset.dta`（全部规格的系数、标准误、t 值、p 值）和 `best_spec.do`（最优规格的可复现代码，直接运行即可复现）。
 
@@ -110,7 +110,7 @@ oneclickplus depvar controls, core(varname) ///
     [p(0.05) transform(none|basic|all) winsor(1|5) ///
      aw(var) cluster(var) tail(two|one) ///
      fe(none|individual|time|both) feid(var) fetid(var) ///
-     direction(either|positive|negative) always(varlist)]
+     direction(either|positive|negative) always(varlist) save(filename)]
 ```
 
 `core()` 必填，指定在每次回归中保留、不参与筛选的核心解释变量。完整选项见 `help oneclickplus`。

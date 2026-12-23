@@ -282,6 +282,25 @@ capture noisily oneclickplus y, core(d)
 local rc = _rc
 chk "T18 no controls" `rc' 0
 
+* ---- T19 save() 与 r() 返回值 ----
+clear
+set obs 100
+set seed 99
+gen y = runiform()
+gen d = runiform()
+gen c1 = runiform()
+capture noisily oneclickplus y c1, core(d) save("ocp_test_out.dta")
+local rc = _rc
+chk "T19 save()" `rc' 0
+capture confirm file "ocp_test_out.dta"
+if _rc == 0 & r(best_b) != . & r(best_se) != . {
+    di as txt "PASS: T19 save file and r() values"
+}
+else {
+    di as err "FAIL: T19 save file or r() values"
+}
+capture erase "ocp_test_out.dta"
+
 di ""
 di "=== TEST SUITE DONE ==="
 log close
