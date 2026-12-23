@@ -6,10 +6,49 @@
 
 Jump to: [`install`](#install) · [`manual install`](#manual-install) · [`quick start`](#quick-start) · [`citation`](#citation) · [`description`](#description) · [`authors`](#authors)
 
-## Recent updates
+## Release notes
 
-- **2026-12-20**: available on SSC via `ssc install oneclickplus`
-- **version 1.0.0 (19dec2026)**: first release. Control-variable screening, fixed effects, WLS, cluster-robust SE, transformations, winsorization, and one-sided tests; automatic best-specification selection and reproducible code generation.
+### oneclickplus 1.0.4 (2026-12-23)
+
+#### New features
+
+- `always(varlist)`: controls that must appear in every regression. These are held fixed while the remaining controls are screened:
+
+  ```stata
+  oneclickplus y c1 c2 c3, core(x) always(size) p(0.05)
+  ```
+
+  Multiple variables are allowed (`always(size lev)`), and it combines with `fe()`, `cluster()`, `transform()`, and `winsor()`.
+
+- `direction(positive|negative)`: restrict results to the expected sign and, with `tail(one)`, compute the one-sided p-value in that direction. Default is `either`.
+
+- `save(filename)`: set the output dataset filename, default `subset.dta`, avoiding overwriting existing files in the working directory.
+
+- `r()` now also returns `r(best_b)`, `r(best_se)`, and `r(best_g)`, alongside `r(best_p)`, `r(best_t)`, and `r(best_subset)`.
+
+#### Improvements
+
+- Precompute the full Gram matrix once and index subsets from it. With N=5000, 10 controls, and `transform(basic)` (9216 specifications), runtime dropped from 8.28s to 1.17s; with `always()` (2304 specifications), from 7.40s to 0.34s.
+- Print an estimate of the number of specifications before running, for planning (informational only; no cap imposed).
+
+#### Bug fixes
+
+- Store `N` as `long`, so samples above 32,740 no longer overflow to missing.
+- Cluster-robust p-values use t(G-1), matching Stata `regress, vce(cluster)`; non-clustered p-values use t(N-K).
+- Wrap execution in `preserve` / `restore`, leaving the caller's in-memory data unchanged.
+- Exclude observations with missing core, weight, cluster, or FE identifier values, and with non-positive weights.
+- Reject cluster variables with a single category instead of returning invalid results.
+- Use numbered internal temporaries, supporting variable names up to Stata's 32-character limit.
+- Clear temporary variables separately across transform loops, avoiding `_ocp_v1 already defined`.
+- Add a regression test suite with 19 cases (`test/run_tests.do`).
+
+### oneclickplus 1.0.3 (2026-12-22)
+
+- Listed on SSC; install with `ssc install oneclickplus, replace`.
+
+### oneclickplus 1.0.0 (2026-12-19)
+
+- First release: control-variable screening, fixed effects, WLS, cluster-robust SE, transformations, winsorization, one-sided tests, automatic best-specification selection, and reproducible code generation.
 
 ## Citation
 
